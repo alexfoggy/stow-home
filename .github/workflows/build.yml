@@ -1,0 +1,83 @@
+name: Build STOW Home
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - name: Check dependencies, storage and control panel
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=${TAG:-v0.1.0}
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "VERSION=${version#v}" >> "$GITHUB_ENV"
+          go vet -tags ts_omit_logtail ./...
+          go test -tags ts_omit_logtail ./...
+          go mod verify
+          git diff --exit-code -- go.mod go.sum
+      - name: Package universal Mac app
+        if: runner.os == 'macOS'
+        run: bash build/mac.sh "$VERSION"
+      - name: Build and test per-user Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python build/notices.py
+          if ($LASTEXITCODE) { exit 1 }
+          go build -mod=readonly -tags ts_omit_logtail -trimpath -ldflags="-s -w -H=windowsgui" -o "dist/STOW Home.exe" .
+          if ($LASTEXITCODE) { exit 1 }
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { $compiler = (Get-Command ISCC.exe).Source }
+          & $compiler "/DVersion=$env:VERSION" build/setup.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $testDir = Join-Path $env:RUNNER_TEMP stow-install
+          $setup = Start-Process ./dist/STOW-Home-Windows-x64.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$testDir`"" -Wait -PassThru
+          if ($setup.ExitCode -ne 0 -or (Get-FileHash "$testDir/STOW Home.exe").Hash -ne (Get-FileHash "dist/STOW Home.exe").Hash) { throw "Install failed" }
+          $remove = Start-Process "$testDir/unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path "$testDir/STOW Home.exe")) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: home-${{ runner.os }}
+          path: dist/STOW-Home-*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'release'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: home-*
+          merge-multiple: true
+      - name: Publish both installers and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          sha256sum STOW-Home-macOS.dmg STOW-Home-Windows-x64.exe > SHA256SUMS
+          gh release upload "$TAG" STOW-Home-macOS.dmg STOW-Home-Windows-x64.exe SHA256SUMS

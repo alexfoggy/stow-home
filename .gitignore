@@ -1,0 +1,12 @@
+/dist/
+/stow-home
+*.exe
+*.syso
+.DS_Store
+*.log
+.env*
+*.key
+*.pem
+*.state
+/Storage/
+/Network/

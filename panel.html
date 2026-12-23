@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>STOW Home · Storage</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f8f7f3;
+        color: #1c1b18;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(720px, 92%);
+        margin: 0 auto 60px;
+      }
+      header,
+      .row,
+      footer,
+      .value {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin: 34px 0 45px;
+      }
+      .brand {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        font-size: 23px;
+        letter-spacing: -0.7px;
+      }
+      .brand b {
+        font-weight: 900;
+      }
+      svg {
+        width: 44px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 6vw, 48px);
+        letter-spacing: -2px;
+        line-height: 1.13;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.6px;
+      }
+      p {
+        color: #605e55;
+        margin-top: 8px;
+      }
+      article,
+      dialog {
+        background: white;
+        border: 1px solid #e6e3da;
+        border-radius: 26px;
+        padding: clamp(18px, 4vw, 30px);
+        margin-top: 22px;
+      }
+      aside {
+        background: #ffdf80;
+        border-radius: 26px;
+        padding: clamp(18px, 4vw, 30px);
+        margin: 28px 0 0;
+      }
+      aside p {
+        color: #534318;
+        max-width: 570px;
+      }
+      button,
+      .action {
+        font: inherit;
+        font-weight: 650;
+        font-size: 15px;
+        cursor: pointer;
+        background: #1c1b18;
+        color: white;
+        border: 0;
+        border-radius: 30px;
+        text-decoration: none;
+        padding: 12px 19px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+      }
+      button:hover,
+      .action:hover {
+        opacity: 0.82;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .quiet {
+        color: #211f19;
+        background: #f4f3ef;
+      }
+      .small {
+        padding: 9px 14px;
+        font-size: 14px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      aside .row,
+      dialog .row {
+        justify-content: flex-start;
+        margin-top: 20px;
+      }
+      .value {
+        flex-wrap: nowrap;
+        border-top: 1px solid #eeeae2;
+        padding: 11px 0;
+        min-height: 68px;
+      }
+      .value > div {
+        min-width: 0;
+      }
+      label {
+        display: block;
+        color: #716f68;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      output {
+        font:
+          15px/1.4 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      #badge {
+        font-size: 13px;
+        font-weight: 700;
+        background: #e1f4e9;
+        color: #17543b;
+        padding: 7px 12px;
+        border-radius: 20px;
+      }
+      article > .row {
+        margin-bottom: 20px;
+      }
+      footer {
+        margin-top: 22px;
+        font-size: 14px;
+        color: #625f58;
+      }
+      dialog {
+        max-width: min(440px, 93%);
+        margin: auto;
+      }
+      dialog::backdrop {
+        background: #13120966;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .hint {
+        font-size: 14px;
+      }
+      #message {
+        font-weight: 600;
+        color: #802c1a;
+      }
+      #notice {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #201f1b;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 36px;
+        font-size: 14px;
+      }
+      #notice:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+            <rect x="3" y="3" width="90" height="90" rx="23" fill="#ffca41" />
+            <path
+              d="M22 44 48 22l26 22v23q0 7-7 7H29q-7 0-7-7Z"
+              stroke="#1b1a17"
+              stroke-width="6"
+              fill="#fffdf7"
+              stroke-linejoin="round"
+            />
+            <path d="M38 52q10 14 20 0" stroke="#1b1a17" stroke-width="6" stroke-linecap="round" /></svg
+          ><span><b>STOW</b> Home</span>
+        </div>
+        <span id="badge">Starting…</span>
+      </header>
+      <h1>Your home bucket</h1>
+      <p id="intro">Use this computer as S3 storage. Files stay on its disk.</p>
+      <div id="controls" hidden>
+        <aside aria-live="polite">
+          <h2 id="heading">Local access only</h2>
+          <p id="description"></p>
+          <p id="message" role="alert"></p>
+          <div class="row">
+            <button id="enable">Set up internet access</button>
+            <a class="action" id="login" target="_blank" rel="noreferrer" hidden>Sign in to Tailscale ↗</a>
+            <button id="disable" class="quiet" hidden>Turn off</button>
+            <a
+              class="hint"
+              href="https://tailscale.com/docs/features/tailscale-funnel"
+              target="_blank"
+              rel="noreferrer"
+              >Funnel setup ↗</a
+            >
+          </div>
+        </aside>
+        <article>
+          <div class="row">
+            <h2>Connection details</h2>
+            <button class="quiet small" id="folder">Open storage folder</button>
+          </div>
+          <div class="value" id="remote" hidden>
+            <div><label for="endpoint">Internet endpoint · HTTPS</label><output id="endpoint"></output></div>
+            <button class="quiet small" data-copy="endpoint">Copy</button>
+          </div>
+          <div class="value">
+            <div>
+              <label for="local">Local endpoint · This computer only</label
+              ><output id="local">http://127.0.0.1:19427</output>
+            </div>
+            <button class="quiet small" data-copy="local">Copy</button>
+          </div>
+          <div class="value">
+            <div><label for="bucket">Bucket</label><output id="bucket">stow-home</output></div>
+            <button class="quiet small" data-copy="bucket">Copy</button>
+          </div>
+          <div class="value">
+            <div><label for="region">Region · Path-style S3</label><output id="region">us-east-1</output></div>
+            <button class="quiet small" data-copy="region">Copy</button>
+          </div>
+          <div class="value">
+            <div><label for="access">Access key ID</label><output id="access">••••••••••••</output></div>
+            <button class="quiet small" data-copy="access">Copy</button>
+          </div>
+          <div class="value">
+            <div><label for="secret">Secret access key</label><output id="secret">••••••••••••</output></div>
+            <button class="quiet small" id="reveal">Show</button
+            ><button class="quiet small" data-copy="secret">Copy</button>
+          </div>
+          <p class="hint">
+            Anyone with both keys can read, change or delete your objects. Keep a second copy of important files.
+            Leave the storage folder under the app’s control.
+          </p>
+        </article>
+        <footer>
+          <span>Closing this tab keeps storage running.</span
+          ><button id="quit" class="quiet small">Quit STOW Home</button>
+        </footer>
+      </div>
+    </main>
+    <dialog id="consent" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Make S3 reachable online?</h2>
+      <p>
+        Anyone can reach the HTTPS endpoint. Requests still need your S3 keys. Your dashboard stays on this
+        computer.
+      </p>
+      <p>
+        Tailscale Funnel needs a Tailscale account with HTTPS and Funnel enabled. The machine’s public hostname
+        appears in certificate logs. Bandwidth limits apply.
+      </p>
+      <div class="row">
+        <button class="quiet" id="cancel" autofocus>Cancel</button
+        ><button id="start">Turn on internet access</button>
+      </div>
+    </dialog>
+    <div role="status" id="notice"></div>
+    <script>
+      const el = (id) => document.getElementById(id)
+      if (location.hash) {
+        sessionStorage.setItem('panel', location.hash.slice(1))
+        history.replaceState(null, '', '/')
+      }
+      const headers = { Authorization: 'Bearer ' + sessionStorage.getItem('panel') }
+      let timer, notice, hide
+      async function api(action) {
+        const r = await fetch('/' + action, { method: 'POST', headers, cache: 'no-store' })
+        if (!r.ok) throw Error()
+        if (r.status !== 204) return r.json()
+      }
+      function toast(text) {
+        el('notice').textContent = text
+        clearTimeout(notice)
+        notice = setTimeout(() => (el('notice').textContent = ''), 2900)
+      }
+      function mask() {
+        el('access').textContent = el('secret').textContent = '••••••••••••'
+        el('reveal').textContent = 'Show'
+        clearTimeout(hide)
+      }
+      function end(message) {
+        clearTimeout(timer)
+        mask()
+        el('controls').hidden = true
+        el('badge').textContent = 'Disconnected'
+        el('intro').textContent = message
+      }
+      async function refresh(action = 'status') {
+        clearTimeout(timer)
+        try {
+          const s = await api(action)
+          const active = s.Phase === 'online',
+            waiting = s.Phase === 'connecting'
+          el('controls').hidden = false
+          el('badge').textContent = active ? '●  Local + internet' : '●  Local S3 running'
+          el('heading').textContent = active
+            ? 'Internet access is on'
+            : waiting
+              ? 'Connecting to Tailscale…'
+              : 'Local access only'
+          el('description').textContent = active
+            ? 'In STOW on the web, choose STOW Home under Connect storage. Paste the internet endpoint and both keys. Keep this computer awake and the app running.'
+            : waiting
+              ? 'Complete sign-in to add this computer as a separate Tailscale device.'
+              : 'Use the local endpoint with an S3 client on this computer. To connect from STOW or another device, turn on internet access.'
+          el('message').textContent = s.Message
+          el('enable').hidden = active || waiting
+          el('disable').hidden = !active && !waiting
+          el('disable').textContent = waiting ? 'Cancel' : 'Turn off'
+          el('login').hidden = !s.Login
+          if (s.Login) el('login').href = s.Login
+          else el('login').removeAttribute('href')
+          el('remote').hidden = !active
+          el('endpoint').textContent = s.Endpoint
+          timer = setTimeout(() => refresh(), waiting ? 1400 : 9000)
+        } catch {
+          end('Reopen STOW Home on your computer to reconnect to this dashboard.')
+        }
+      }
+      el('enable').onclick = () => el('consent').showModal()
+      el('cancel').onclick = () => el('consent').close()
+      el('start').onclick = () => {
+        el('consent').close()
+        refresh('start')
+      }
+      el('disable').onclick = () => refresh('stop')
+      el('folder').onclick = () => api('folder').catch(() => toast('Could not open the folder.'))
+      el('quit').onclick = async () => {
+        if (!confirm('Stop local and internet access? Active transfers may be interrupted.')) return
+        try {
+          await api('quit')
+          end('STOW Home has stopped. Reopen the app to use your bucket.')
+        } catch {
+          toast('Could not confirm shutdown.')
+        }
+      }
+      el('reveal').onclick = async () => {
+        if (el('reveal').textContent === 'Hide') return mask()
+        try {
+          const k = await api('keys')
+          el('secret').textContent = k.Secret
+          el('access').textContent = k.Access
+          el('reveal').textContent = 'Hide'
+          hide = setTimeout(mask, 30000)
+        } catch {
+          toast('Reopen STOW Home to access keys.')
+        }
+      }
+      document.onvisibilitychange = () => {
+        if (document.hidden) mask()
+      }
+      document.querySelectorAll('[data-copy]').forEach(
+        (button) =>
+          (button.onclick = async () => {
+            const id = button.dataset.copy
+            try {
+              const k = ['secret', 'access'].includes(id) ? await api('keys') : null
+              await navigator.clipboard.writeText(k ? (id === 'secret' ? k.Secret : k.Access) : el(id).textContent)
+              toast('Copied to clipboard')
+            } catch {
+              toast('Select and copy the value manually.')
+            }
+          }),
+      )
+      refresh()
+    </script>
+  </body>
+</html>
