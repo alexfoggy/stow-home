@@ -10,6 +10,8 @@ permissions:
   contents: read
 jobs:
   package:
+    # Preserve installers already attached to a draft before publication.
+    if: github.event_name != 'release' || !contains(github.event.release.assets.*.name, 'SHA256SUMS')
     strategy:
       fail-fast: false
       matrix:
@@ -81,3 +83,19 @@ jobs:
         run: |
           sha256sum STOW-Home-macOS.dmg STOW-Home-Windows-x64.exe > SHA256SUMS
           gh release upload "$TAG" STOW-Home-macOS.dmg STOW-Home-Windows-x64.exe SHA256SUMS
+
+  verify:
+    if: |
+      always() && github.event_name == 'release' && (needs.publish.result == 'success' ||
+      (needs.package.result == 'skipped' && contains(github.event.release.assets.*.name, 'SHA256SUMS')))
+    needs: [package, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the two public downloads
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" -p STOW-Home-macOS.dmg -p STOW-Home-Windows-x64.exe -p SHA256SUMS
+          sha256sum STOW-Home-macOS.dmg STOW-Home-Windows-x64.exe | diff -u SHA256SUMS -
