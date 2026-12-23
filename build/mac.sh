@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=13.0
 version=${1:-0.1.0}
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 tmp=$(mktemp -d)
@@ -33,7 +34,11 @@ python3 build/notices.py
 cp -X LICENSE dist/Notices.txt "$contents/Resources/"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
-for arch in arm64 x86_64; do lipo "$contents/MacOS/STOWHome" -verify_arch "$arch"; done
+for arch in arm64 x86_64; do
+  lipo "$contents/MacOS/STOWHome" -verify_arch "$arch"
+  minimum=$(otool -arch "$arch" -l "$contents/MacOS/STOWHome" | awk '/ minos /{print $2}')
+  [[ "$minimum" == 13.0* ]]
+done
 ln -s /Applications "$tmp/disk/Applications"
 hdiutil create -quiet -volname 'STOW Home' -srcfolder "$tmp/disk" -format UDZO "$tmp/STOW-Home-macOS.dmg"
 hdiutil verify -quiet "$tmp/STOW-Home-macOS.dmg"
