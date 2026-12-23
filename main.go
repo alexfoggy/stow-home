@@ -97,6 +97,14 @@ func (h *home) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Cannot open folder", 500)
 			return
 		}
+	case "/rotate":
+		h.online.stop()
+		if err := keyring.Set(service, "s3", h.keys.Access+":"+random(32)); err != nil {
+			http.Error(w, "Could not save a new key", 500)
+			return
+		}
+		// Terminate the old listener before the next launch loads the new key.
+		fallthrough
 	case "/quit":
 		w.WriteHeader(204)
 		h.quit()

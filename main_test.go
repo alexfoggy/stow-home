@@ -18,7 +18,8 @@ func TestPrivateDashboard(t *testing.T) {
 	if err != nil || k != restored {
 		t.Fatal("keys changed")
 	}
-	h := home{host: "127.0.0.1:8080", token: random(32), keys: k}
+	quit := false
+	h := home{quit: func() { quit = true }, host: "127.0.0.1:8080", token: random(32), keys: k}
 	origin := "http://" + h.host
 	for _, test := range []struct {
 		path, host, from, token string
@@ -28,8 +29,10 @@ func TestPrivateDashboard(t *testing.T) {
 		{"/keys", origin, "https://other.invalid", h.token, 403},
 		{"/keys", "http://other.invalid", origin, h.token, 403},
 		{"/start", origin, "", "", 403},
+		{"/rotate", origin, origin, "", 403},
 		{"/status", origin, origin, h.token, 200},
 		{"/keys", origin, origin, h.token, 200},
+		{"/rotate", origin, origin, h.token, 204},
 	} {
 		r := httptest.NewRequest("POST", test.host+test.path, nil)
 		r.Header.Set("Authorization", "Bearer "+test.token)
@@ -39,6 +42,10 @@ func TestPrivateDashboard(t *testing.T) {
 		if w.Code != test.want || strings.Contains(w.Body.String(), k.Secret) != (test.path == "/keys" && test.want == 200) || w.Header().Get("Cache-Control") != "no-store" {
 			t.Fatalf("unexpected %s response: %d", test.path, w.Code)
 		}
+	}
+	newKeys, err := credentials()
+	if err != nil || !quit || newKeys.Access != k.Access || newKeys.Secret == k.Secret {
+		t.Fatal("failed to replace secret")
 	}
 	if h.online.current().Phase != "" {
 		t.Fatal("internet enabled by default")

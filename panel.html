@@ -131,6 +131,7 @@
         min-height: 68px;
       }
       .value > div {
+        flex: 1;
         min-width: 0;
       }
       label {
@@ -271,6 +272,7 @@
             Anyone with both keys can read, change or delete your objects. Keep a second copy of important files.
             Leave the storage folder under the app’s control.
           </p>
+          <button id="rotate" class="quiet small" style="margin-top: 16px">Replace secret key</button>
         </article>
         <footer>
           <span>Closing this tab keeps storage running.</span
@@ -364,6 +366,20 @@
       }
       el('disable').onclick = () => refresh('stop')
       el('folder').onclick = () => api('folder').catch(() => toast('Could not open the folder.'))
+      el('rotate').onclick = async () => {
+        if (
+          !confirm(
+            'Replace the secret and quit? Active transfers will stop. You must update the secret in STOW and every S3 client before syncing again. Your bucket and access key ID stay the same.',
+          )
+        )
+          return
+        try {
+          await api('rotate')
+          end('Secret replaced. Reopen STOW Home and update your clients with the new secret.')
+        } catch {
+          toast('Could not confirm the change. Check your saved key before syncing.')
+        }
+      }
       el('quit').onclick = async () => {
         if (!confirm('Stop local and internet access? Active transfers may be interrupted.')) return
         try {
