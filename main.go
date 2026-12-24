@@ -186,6 +186,6 @@ func run() error {
 	if openFile(link) != nil {
 		return errors.New("Cannot launch the dashboard. Set a default browser and try again.")
 	}
-	<-ctx.Done()
+	h.runTray(ctx, link)
 	return nil
 }

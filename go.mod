@@ -3,6 +3,7 @@ module github.com/alexfoggy/stow-home
 go 1.27.5
 
 require (
+	fyne.io/systray v1.12.2
 	github.com/rclone/rclone v1.76.1
 	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/sys v0.50.0

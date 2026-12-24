@@ -2,7 +2,7 @@
 set -euo pipefail
 trap 'echo "Mac packaging failed on line $LINENO" >&2' ERR
 export MACOSX_DEPLOYMENT_TARGET=13.0
-version=${1:-0.1.0}
+version=${1:-0.1.1}
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 tmp=$(mktemp -d)
 app="$tmp/disk/STOW Home.app"

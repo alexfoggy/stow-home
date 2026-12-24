@@ -51,3 +51,20 @@ func TestPrivateDashboard(t *testing.T) {
 		t.Fatal("internet enabled by default")
 	}
 }
+
+func TestTrayInternetStatus(t *testing.T) {
+	for _, test := range []struct {
+		state status
+		want  string
+	}{
+		{status{}, "Internet access off"},
+		{status{Phase: "connecting"}, "Connecting to the internet…"},
+		{status{Phase: "connecting", Login: "private"}, "Internet access needs sign-in"},
+		{status{Phase: "online", Endpoint: "private"}, "Internet access on"},
+		{status{Message: "private"}, "Internet connection failed"},
+	} {
+		if got := test.state.internetLabel(); got != test.want {
+			t.Errorf("tray label %q, want %q", got, test.want)
+		}
+	}
+}

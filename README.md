@@ -11,13 +11,17 @@ Turn a Mac or Windows PC into a small, single-user S3-compatible store. Use it w
 3. Launch the app. It creates a new, empty bucket, generates keys in Keychain or Credential Manager and opens a local dashboard. Use **Open storage folder** to locate the data. Keep the directory exclusive to STOW Home. Do not put links, junctions or unrelated personal files there.
 4. To use it on the same machine, set a path-style S3 client's endpoint to `http://127.0.0.1:19427`, region to `us-east-1` and bucket to `stow-home`. Copy the two keys from the dashboard. No account or network tunnel is required locally. For example, configure a dedicated AWS CLI profile with `aws configure --profile stow-home` and use `aws --profile stow-home --endpoint-url http://127.0.0.1:19427 s3 ls s3://stow-home/`.
 
+## Check that storage is running
+
+Click the yellow house next to **STOW** in the Mac menu bar or in the Windows system tray (check the hidden icons arrow). The menu shows **Local S3 running** and the internet connection status separately. Choose **Open Dashboard** to reopen a closed tab, **Open Storage Folder** to see your files, or **Quit STOW Home** to stop the app.
+
 ## Use it outside your home
 
 1. Read the [Tailscale Funnel requirements](https://tailscale.com/docs/features/tailscale-funnel). Your Tailscale network needs MagicDNS, HTTPS certificates and permission to use Funnel. An administrator may need to enable them first. Traffic is subject to Tailscale's bandwidth limits.
 2. Choose **Set up internet access**, confirm and follow the sign-in link. The app includes [tsnet](https://tailscale.com/docs/features/tsnet) and registers a separate machine. Keep its assigned name. No router changes or separate VPN client are needed.
 3. Wait for the HTTPS address. Initial DNS and certificate setup can take a few minutes. The endpoint and its certificate hostname are public. The dashboard stays on loopback. Only S3 requests with signed headers can access objects. Never forward the dashboard or a local port.
 4. In a STOW account without storage connected, open [Connect storage](https://stowfolder.com/app) in a browser and select **STOW Home**. Paste the HTTPS address, access key ID and secret. STOW saves encrypted credentials and can read, write and delete objects. Existing STOW clients can then sign in to that account. Existing buckets are never migrated automatically.
-5. Keep the PC awake and online while using it. Closing the tab leaves storage running. Choose **Turn off** to stop the tunnel or **Quit STOW Home** to stop both endpoints. Finish uploads first. Internet access starts off every time. To reopen a closed dashboard, open the private **Open STOW Home.html** shortcut in the app data directory while running. Keep this shortcut private.
+5. Keep the PC awake and online while using it. Closing the tab leaves storage running. Choose **Turn off** to stop the tunnel or **Quit STOW Home** to stop both endpoints. Finish uploads first. Internet access starts off every time. Keep the **Open STOW Home.html** shortcut in the app data directory private.
 
 ## Data and limits
 
@@ -38,6 +42,6 @@ go test -tags ts_omit_logtail ./...
 go build -tags ts_omit_logtail -trimpath .
 ```
 
-Package macOS with `bash build/mac.sh 0.1.0`. The [workflow](.github/workflows/build.yml) contains the Windows packaging commands and tests a per-user install and uninstall. Publishing a GitHub release tagged `vX.Y.Z` builds both installers and uploads them with checksums.
+Package macOS with `bash build/mac.sh 0.1.1`. The [workflow](.github/workflows/build.yml) contains the Windows packaging commands and tests a per-user install and uninstall. Publishing a GitHub release tagged `vX.Y.Z` builds both installers and uploads them with checksums.
 
 STOW Home is available under the [MIT license](LICENSE). Dependencies retain their own licenses. Each installer includes their notices.
